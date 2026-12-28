@@ -20,6 +20,10 @@ pygame.display.set_icon(img.icon)
 pygame.display.set_caption(TITLE)
 clock = pygame.time.Clock()
 
+def load_level_background(path):
+    picture = load_full(path)
+    picture.fill((90, 90, 110), special_flags=pygame.BLEND_RGB_MULT)  # затемнение
+    return picture
 
 # ---------- картинки (convert ускоряет отрисовку) ----------
 def load_full(path):
@@ -32,7 +36,7 @@ for name in ("wall_img", "platform_img", "portal_img", "goblin_img", "electro_im
     setattr(img, name, getattr(img, name).convert_alpha())
 walk_right = [picture.convert_alpha() for picture in img.walkRight]
 walk_left = [picture.convert_alpha() for picture in img.walkLeft]
-backgrounds = [load_full(path) for path in img.all_background_img]
+backgrounds = [load_level_background(path) for path in img.all_background_img]
 menu_background = load_full("background_images/intro.png")
 pause_background = load_full("background_images/pause_img.jpg")
 
@@ -68,6 +72,13 @@ class Button:
         return any(e.type == pygame.MOUSEBUTTONUP and e.button == 1
                    and self.rect.collidepoint(e.pos) for e in events)
 
+def make_mask(image, shrink=8):
+    """Зона столкновения чуть меньше картинки."""
+    width, height = image.get_size()
+    small = pygame.transform.smoothscale(image, (width - shrink, height - shrink))
+    mask = pygame.mask.Mask((width, height))
+    mask.draw(pygame.mask.from_surface(small), (shrink // 2, shrink // 2))
+    return mask
 
 # ---------- объекты уровня ----------
 class StaticSprite(pygame.sprite.Sprite):
@@ -77,7 +88,7 @@ class StaticSprite(pygame.sprite.Sprite):
         super().__init__()
         self.image = image
         self.rect = image.get_rect(**position)
-        self.mask = pygame.mask.from_surface(image)
+        self.mask = make_mask(image)
 
 
 class Platform(StaticSprite):
@@ -174,7 +185,7 @@ class Ball:
         self.image = walk_right[0]
         self.rect = self.image.get_rect(topleft=(x, y))
         self.width, self.height = self.image.get_size()
-        self.mask = pygame.mask.from_surface(self.image)
+        self.mask = make_mask(self.image)
         self.vel_y = 0
         self.direction = 1
         self.counter = 0
@@ -369,10 +380,18 @@ class Game:
         screen.blit(backgrounds[self.level - 1], (0, 0))
         self.world.draw()
         screen.blit(self.player.image, self.player.rect)
+        hud = pygame.Surface((SCREEN_WIDTH, 40), pygame.SRCALPHA)
+        hud.fill((0, 0, 0, 180))
+        screen.blit(hud, (0, 0))
         for i in range(self.health):
             screen.blit(img.health_img, (i * 40, 0))
         print_text(f"Уровень {self.level}/{MAX_LEVELS}   Монеты {self.total}", font_type_2, 700, 0)
-
+        
+        if pygame.key.get_pressed()[pygame.K_h]:
+            for s in [self.player, *self.world.enemies, *self.world.thorns]:
+                screen.blit(s.mask.to_surface(setcolor=(0, 255, 0, 150),
+                                              unsetcolor=(0, 0, 0, 0)), s.rect)
+                
         if result == "dead":
             death_sound.play()
             self.health -= 1
