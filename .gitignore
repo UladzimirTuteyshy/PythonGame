@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.idea/
+settings.txt
+raw_art/
+ready_art/
