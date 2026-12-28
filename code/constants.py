@@ -22,3 +22,6 @@ MAX_LEVELS = 7
 
 
 
+
+START_HEALTH = 5
+SITE = "www.bounce-full-version.example"
