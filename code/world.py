@@ -39,7 +39,7 @@ class World:
                     name, speed, move_x, move_y = ENEMIES[tile]
                     self.enemies.add(Enemy(getattr(assets, name), x, y, speed, move_x, move_y))
                 elif tile == "&":
-                    self.thorns.add(StaticSprite(assets.thorns_img, topleft=(x, y)))
+                    self.thorns.add(StaticSprite(assets.thorns_img, shrink=0, topleft=(x, y)))
                 elif tile == "N":
                     self.exits.add(StaticSprite(assets.portal_img, topleft=(x, y - TILE_SIZE // 2)))
                 elif tile == "$":
@@ -51,7 +51,7 @@ class World:
                     self.platforms.add(Platform(x, y, 0, 1))
 
     def update(self):
-        self.enemies.update()
+        self.enemies.update(self.walls)
         self.platforms.update()
 
     def draw(self):

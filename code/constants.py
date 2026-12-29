@@ -13,7 +13,7 @@ BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 
 
-MAX_LEVELS = 7
+MAX_LEVELS = 4
 
 
 

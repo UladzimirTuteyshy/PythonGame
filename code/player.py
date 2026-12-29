@@ -9,7 +9,7 @@ class Ball:
         self.image = assets.walk_right[0]
         self.rect = self.image.get_rect(topleft=(x, y))
         self.width, self.height = self.image.get_size()
-        self.mask = make_mask(self.image)
+        self.mask = make_mask(self.image, 2)
         self.vel_y = 0
         self.direction = 1
         self.counter = 0
@@ -48,12 +48,15 @@ class Ball:
         self.vel_y = min(self.vel_y + 1, 10)
         dy = self.vel_y
 
-        # стены
+        # стены: шарик подходит к стене вплотную
         self.in_air = True
         for wall in world.walls:
             if wall.colliderect(self.rect.x + dx, self.rect.y, self.width, self.height):
-                dx = 0
-            if wall.colliderect(self.rect.x, self.rect.y + dy, self.width, self.height):
+                if dx > 0:
+                    dx = wall.left - self.rect.right
+                elif dx < 0:
+                    dx = wall.right - self.rect.left
+            if wall.colliderect(self.rect.x + dx, self.rect.y + dy, self.width, self.height):
                 if self.vel_y < 0:
                     dy = wall.bottom - self.rect.top
                 else:
@@ -73,8 +76,9 @@ class Ball:
                     self.rect.bottom = platform.rect.top - 1
                     self.in_air = False
                     dy = 0
-                    if platform.move_x:
-                        self.rect.x += platform.direction
+                    carried = self.rect.move(platform.direction, 0)
+                    if platform.move_x and carried.collidelist(world.walls) == -1:
+                        self.rect = carried
 
         self.rect.x += dx
         self.rect.y += dy

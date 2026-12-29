@@ -51,14 +51,14 @@ class Game:
     def total(self):
         return self.score + self.level_score
 
-    def play_music(self, path):
+    def play_music(self, path, start=0.0):
         pygame.mixer.music.load(path)
         pygame.mixer.music.set_volume(self.volume)
-        pygame.mixer.music.play(-1)
+        pygame.mixer.music.play(-1, start=start)
 
     def start(self):
         self.new_game()
-        self.play_music("music/new_year_music.mp3")
+        self.play_music("music/new_year_music.mp3", start=1.1)
         return "play"
 
     def to_menu(self):

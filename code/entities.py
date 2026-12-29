@@ -16,11 +16,11 @@ def make_mask(image, shrink=8):
 class StaticSprite(pygame.sprite.Sprite):
     """Шипы, монеты и порталы: картинка, которая не двигается."""
 
-    def __init__(self, image, **position):
+    def __init__(self, image, shrink=4, **position):
         super().__init__()
         self.image = image
         self.rect = image.get_rect(**position)
-        self.mask = make_mask(image)
+        self.mask = make_mask(image, shrink)
 
 
 class Platform(StaticSprite):
@@ -48,10 +48,12 @@ class Enemy(StaticSprite):
         self.move_y = move_y
         self.counter = 0
 
-    def update(self):
-        self.rect.x += self.speed * self.move_x
-        self.rect.y += self.speed * self.move_y
+    def update(self, walls):
+        step = (self.speed * self.move_x, self.speed * self.move_y)
         self.counter += 1
-        if abs(self.counter) > TILE_SIZE:
+        # разворот в конце маршрута или перед стеной
+        if abs(self.counter) > TILE_SIZE or self.rect.move(step).collidelist(walls) != -1:
             self.speed *= -1
             self.counter *= -1
+        else:
+            self.rect.move_ip(step)

@@ -28,9 +28,12 @@ class Button:
     def draw(self, events):
         """Рисует кнопку и возвращает True, если по ней щёлкнули."""
         hovered = self.rect.collidepoint(pygame.mouse.get_pos())
-        color = (32, 70, 227) if hovered else (10, 49, 84)
-        pygame.draw.rect(screen, color, self.rect, border_radius=14)
+        color = (235, 45, 60) if hovered else (44, 52, 104)
+        box = self.rect.move(0, -3 if hovered else 0)
+        pygame.draw.rect(screen, (10, 8, 30), self.rect.move(0, 6), border_radius=22)
+        pygame.draw.rect(screen, color, box, border_radius=22)
+        pygame.draw.rect(screen, (170, 185, 255), box, width=2, border_radius=22)
         text = assets.font.render(self.message, True, WHITE)
-        screen.blit(text, text.get_rect(center=self.rect.center))
+        screen.blit(text, text.get_rect(center=box.center))
         return any(e.type == pygame.MOUSEBUTTONUP and e.button == 1
                    and self.rect.collidepoint(e.pos) for e in events)
