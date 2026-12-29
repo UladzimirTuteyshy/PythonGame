@@ -1,4 +1,4 @@
-TITLE = 'Bounce Classic'
+TITLE = 'SpideyBall'
 SCREEN_WIDTH = 1050
 SCREEN_HEIGHT = 630
 
@@ -13,7 +13,7 @@ BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 
 
-MAX_LEVELS = 4
+MAX_LEVELS = 5
 
 
 
@@ -25,3 +25,6 @@ MAX_LEVELS = 4
 
 START_HEALTH = 5
 SITE = "www.bounce-full-version.example"
+
+FREE_LEVELS = 4
+UNLOCK_PRICE = 18

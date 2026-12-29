@@ -16,7 +16,8 @@ def print_center(message, font, y, color=WHITE):
 
 def draw_panel():
     panel = pygame.Surface((820, 560), pygame.SRCALPHA)
-    pygame.draw.rect(panel, (0, 0, 0, 180), panel.get_rect(), border_radius=20)
+    pygame.draw.rect(panel, (8, 10, 30, 225), panel.get_rect(), border_radius=24)
+    pygame.draw.rect(panel, (170, 185, 255, 120), panel.get_rect(), width=2, border_radius=24)
     screen.blit(panel, (115, 35))
 
 

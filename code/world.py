@@ -41,7 +41,7 @@ class World:
                 elif tile == "&":
                     self.thorns.add(StaticSprite(assets.thorns_img, shrink=0, topleft=(x, y)))
                 elif tile == "N":
-                    self.exits.add(StaticSprite(assets.portal_img, topleft=(x, y - TILE_SIZE // 2)))
+                    self.exits.add(StaticSprite(assets.portal_img, topleft=(x, y)))
                 elif tile == "$":
                     center = (x + TILE_SIZE // 2, y + TILE_SIZE // 2)
                     self.coins.add(StaticSprite(assets.coin_img, center=center))
@@ -52,7 +52,7 @@ class World:
 
     def update(self):
         self.enemies.update(self.walls)
-        self.platforms.update()
+        self.platforms.update(self.walls)
 
     def draw(self):
         for rect in self.walls:

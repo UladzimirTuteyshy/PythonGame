@@ -31,13 +31,18 @@ class Platform(StaticSprite):
         self.direction = 1
         self.counter = 0
 
-    def update(self):
-        self.rect.x += self.direction * self.move_x
-        self.rect.y += self.direction * self.move_y
+    def update(self, walls):
+        step_x, step_y = self.direction * self.move_x, self.direction * self.move_y
+        probe = self.rect.move(step_x, step_y)
+        if step_y < 0:  # над платформой должно оставаться место для шарика
+            probe.y -= TILE_SIZE + 1
+            probe.height += TILE_SIZE + 1
         self.counter += 1
-        if abs(self.counter) > 50:
+        if abs(self.counter) > 50 or probe.collidelist(walls) != -1:
             self.direction *= -1
             self.counter *= -1
+        else:
+            self.rect.move_ip(step_x, step_y)
 
 
 class Enemy(StaticSprite):

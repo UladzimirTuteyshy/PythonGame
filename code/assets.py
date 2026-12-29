@@ -1,4 +1,6 @@
 """Окно, картинки, шрифты и звуки: всё загружается один раз при запуске."""
+from pathlib import Path
+
 import pygame
 
 import art
@@ -20,7 +22,6 @@ def load_sound(path):
     return sound
 
 
-pygame.display.set_icon(art.ball(0, 64))
 
 tile = (TILE_SIZE, TILE_SIZE)
 wall_img = art.wall()
@@ -29,6 +30,7 @@ portal_img = art.portal()
 coin_img = art.coin()
 thorns_img = art.spikes()
 health_img = art.heart()
+lock_img = art.lock()
 
 goblin_img = load("enemy_img/green_goblin.png", tile)
 electro_img = load("enemy_img/electro.png", tile)
@@ -36,18 +38,25 @@ drone_img = load("enemy_img/doc_ock.png", tile)
 lizard_img = load("enemy_img/lizard.png", tile)
 sandman_img = load("enemy_img/sandman.png", tile)
 
-step = 2 * 3.14159 / 11
-walk_right = [art.ball(i * step) for i in range(11)]
-walk_left = [art.ball(-i * step) for i in range(11)]
+# свой герой: положи кадры ball1.png ... ball11.png в папку hero/
+hero_files = [Path(f"hero/ball{n}.png") for n in range(1, 12)]
+if all(path.exists() for path in hero_files):
+    walk_left = [load(str(path), tile) for path in hero_files]
+    walk_right = [pygame.transform.flip(frame, True, False) for frame in walk_left]
+else:
+    step = 2 * 3.14159 / 11
+    walk_right = [art.ball(i * step, 1) for i in range(11)]
+    walk_left = [art.ball(-i * step, -1) for i in range(11)]
+pygame.display.set_icon(walk_left[0])
 
 menu_background = art.menu()
-pause_background = art.background(3)
+plain_background = art.background(0)
 backgrounds = [art.background(n) for n in range(MAX_LEVELS)]
 
-font = pygame.font.SysFont("Comic Sans MS", 35)
-font_medium = pygame.font.SysFont("Comic Sans MS", 30)
-font_big = pygame.font.SysFont("Comic Sans MS", 70)
-font_small = pygame.font.SysFont("Comic Sans MS", 15)
+font = pygame.font.SysFont("Segoe UI", 32, bold=True)
+font_medium = pygame.font.SysFont("Segoe UI", 26, bold=True)
+font_big = pygame.font.SysFont("Segoe UI", 64, bold=True)
+font_small = pygame.font.SysFont("Segoe UI", 20)
 
 jump_sound = load_sound("music/jump.mp3")
 coin_sound = load_sound("music/coin_sound.mp3")
