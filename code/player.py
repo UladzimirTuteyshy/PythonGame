@@ -61,12 +61,13 @@ class Ball:
 
     def _collide_walls(self, walls, dx, dy):
         self.in_air = True
-        for wall in walls:
-            if self._hits(wall, dx, 0):  # подходим к стене вплотную
+        for wall in walls:  # сначала по горизонтали: подходим к стене вплотную
+            if self._hits(wall, dx, 0):
                 if dx > 0:
                     dx = wall.left - self.rect.right
                 elif dx < 0:
                     dx = wall.right - self.rect.left
+        for wall in walls:  # потом по вертикали
             if self._hits(wall, dx, dy):
                 if self.vel_y < 0:
                     dy = wall.bottom - self.rect.top

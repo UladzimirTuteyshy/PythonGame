@@ -16,9 +16,9 @@ def load(path, size=None):
     return pygame.transform.smoothscale(picture, size) if size else picture
 
 
-def load_sound(path):
+def load_sound(path, volume):
     sound = pygame.mixer.Sound(path)
-    sound.set_volume(0.2)
+    sound.set_volume(volume)
     return sound
 
 
@@ -29,6 +29,8 @@ platform_img = art.platform()
 portal_img = art.portal()
 coin_img = art.coin()
 thorns_img = art.spikes()
+flag_img = art.flag((150, 155, 175))
+flag_on_img = art.flag((60, 230, 110))
 health_img = art.heart()
 lock_img = art.lock()
 
@@ -62,6 +64,6 @@ font_medium = pygame.font.SysFont("Segoe UI", 26, bold=True)
 font_big = pygame.font.SysFont("Segoe UI", 64, bold=True)
 font_small = pygame.font.SysFont("Segoe UI", 20)
 
-jump_sound = load_sound("music/jump.mp3")
-coin_sound = load_sound("music/coin_sound.mp3")
-death_sound = load_sound("music/death_sound.mp3")
+jump_sound = load_sound("music/jump.mp3", 0.25)
+coin_sound = load_sound("music/coin.wav", 0.9)
+death_sound = load_sound("music/death_sound.mp3", 0.35)

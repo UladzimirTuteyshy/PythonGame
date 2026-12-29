@@ -6,7 +6,8 @@ import pygame
 import assets
 from constants import TILE_SIZE
 
-CLIMB_LIMIT = 3 * TILE_SIZE
+CRAWL_RANGE = 4  # на сколько клеток ползун отходит от старта
+CRAWL_STEP = 2   # на выступ какой высоты он забирается
 
 
 def make_mask(image, shrink=8):
@@ -52,14 +53,16 @@ class Platform(StaticSprite):
             self.rect.move_ip(step_x, step_y)
 
 
-def glide(tick):
-    """Гоблин: широкий полёт из стороны в сторону."""
-    return 105 * math.sin(tick / 60), 14 * math.sin(tick / 18)
+def chaos(tick):
+    """Гоблин: мечется без видимого порядка."""
+    x = 65 * math.sin(tick / 47) + 40 * math.sin(tick / 19)
+    y = 22 * math.sin(tick / 23) + 14 * math.sin(tick / 11)
+    return x, y
 
 
-def hover(tick):
-    """Электро: парит вверх и вниз."""
-    return 0, 60 * math.sin(tick / 35)
+def figure_eight(tick):
+    """Электро: летает восьмёркой, по горизонтали и вертикали."""
+    return 75 * math.sin(tick / 55), 50 * math.sin(tick / 27.5)
 
 
 def orbit(tick):
@@ -81,47 +84,79 @@ class Flyer(StaticSprite):
         self.rect.topleft = (self.home[0] + round(dx), self.home[1] + round(dy))
 
 
-class Crawler(StaticSprite):
-    """Осьминог и ящер: ходят по полу и забираются по стенам."""
+def surface_path(x, y, walls):
+    """Маршрут по поверхности: по полу, вверх на выступ, по нему и вниз."""
+    solid = {(wall.x // TILE_SIZE, wall.y // TILE_SIZE) for wall in walls}
+    start, floor = x // TILE_SIZE, y // TILE_SIZE
 
-    def __init__(self, image, x, y, speed):
+    def height(col):
+        """Ряд свободной клетки над поверхностью или None, если пути нет."""
+        if (col, floor + 1) not in solid:
+            return None
+        row = floor
+        while (col, row) in solid:
+            row -= 1
+        return row if floor - row <= CRAWL_STEP else None
+
+    def can_go(here, there):
+        """Есть ли свободная дорога в соседнюю колонку."""
+        rows = height(here), height(there)
+        return None not in rows and not {(here, min(rows)), (there, min(rows))} & solid
+
+    if height(start) is None:
+        return [(x, y)]  # под ползуном нет пола: стоит на месте
+    left = right = start
+    while start - left < CRAWL_RANGE and can_go(left, left - 1):
+        left -= 1
+    while right - start < CRAWL_RANGE and can_go(right, right + 1):
+        right += 1
+    row = height(left)
+    points = [(left, row)]
+    for col in range(left + 1, right + 1):
+        next_row = height(col)
+        if next_row < row:  # выступ впереди: вверх по стене, потом на него
+            points += [(col - 1, next_row), (col, next_row)]
+        elif next_row > row:  # край выступа: вперёд, потом вниз по стене
+            points += [(col, row), (col, next_row)]
+        else:
+            points.append((col, row))
+        row = next_row
+    return [(col * TILE_SIZE, line * TILE_SIZE) for col, line in points]
+
+
+class Crawler(StaticSprite):
+    """Осьминог и ящер: ползают по полу, стенам и верху выступов."""
+
+    def __init__(self, image, x, y, speed, walls):
         super().__init__(image, topleft=(x, y))
         self.upright = image
-        self.climbing = {side: pygame.transform.rotate(image, 90 * side) for side in (-1, 1)}
+        self.turned = {angle: pygame.transform.rotate(image, angle) for angle in (-90, 90)}
         self.speed = speed
-        self.direction = 1
-        self.state = "walk"
-        self.floor_y = y
+        self.path = surface_path(x, y, walls)
+        self.target = 0
+        self.step = 1
+        if (x, y) in self.path:
+            self.target = self.path.index((x, y))
 
     def update(self, walls):
-        if self.state == "walk":
-            self._walk(walls)
-        elif self.state == "up":
-            self._climb_up(walls)
-        else:
-            self._climb_down()
-        self.image = self.upright if self.state == "walk" else self.climbing[self.direction]
+        for _ in range(self.speed):
+            self._move_one_pixel()
 
-    def _walk(self, walls):
-        ahead = self.rect.move(self.direction * self.speed, 0)
-        front = ahead.right - 1 if self.direction > 0 else ahead.left
-        if ahead.collidelist(walls) != -1:
-            self.state = "up"
-        elif pygame.Rect(front, ahead.bottom, 1, 1).collidelist(walls) == -1:
-            self.direction *= -1  # дальше нет пола
-        else:
-            self.rect = ahead
+    def _move_one_pixel(self):
+        if len(self.path) < 2:
+            return
+        if self.rect.topleft == self.path[self.target]:
+            if not 0 <= self.target + self.step < len(self.path):
+                self.step = -self.step
+            self.target += self.step
+        goal_x, goal_y = self.path[self.target]
+        dx = (goal_x > self.rect.x) - (goal_x < self.rect.x)
+        dy = (goal_y > self.rect.y) - (goal_y < self.rect.y)
+        self.rect.move_ip(dx, dy)
+        self.image = self._pose(dy)
 
-    def _climb_up(self, walls):
-        higher = self.rect.move(0, -self.speed)
-        beside = self.rect.move(self.direction * self.speed, 0).collidelist(walls) != -1
-        if beside and higher.collidelist(walls) == -1 and self.floor_y - higher.y <= CLIMB_LIMIT:
-            self.rect = higher
-        else:
-            self.state = "down"
-
-    def _climb_down(self):
-        self.rect.y = min(self.floor_y, self.rect.y + self.speed)
-        if self.rect.y == self.floor_y:
-            self.direction *= -1
-            self.state = "walk"
+    def _pose(self, dy):
+        """На стене картинка повёрнута ногами к стене."""
+        if not dy:
+            return self.upright
+        return self.turned[90 if (dy < 0) == (self.step > 0) else -90]

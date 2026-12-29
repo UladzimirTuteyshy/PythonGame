@@ -95,6 +95,14 @@ def heart():
     return smooth(s)
 
 
+def flag(color):
+    s = canvas(TILE_SIZE, TILE_SIZE)
+    size = TILE_SIZE * K
+    pygame.draw.rect(s, (215, 220, 235), (size // 4, 8, 12, size - 8))
+    pygame.draw.polygon(s, color, [(size // 4 + 12, 12), (size - 14, 42), (size // 4 + 12, 76)])
+    return smooth(s)
+
+
 def lock():
     s = canvas(40, 46)
     pygame.draw.circle(s, (200, 205, 225), (80, 62), 46, 16)
