@@ -178,8 +178,8 @@ def background(number):
         pygame.draw.rect(s, (42, 20, 42), (0, deck, SCREEN_WIDTH, 22))
     elif number == 2:
         s = gradient((8, 30, 42), (20, 70, 78))
-        skyline(s, rng, (16, 50, 62), 220, 420, (60, 130, 140))
-        skyline(s, rng, (6, 22, 32), 90, 240, (150, 70, 130))
+        skyline(s, rng, (16, 50, 62), 220, 420)
+        skyline(s, rng, (4, 14, 22), 90, 240, (150, 70, 130))
         for _ in range(220):
             x, y = rng.randrange(SCREEN_WIDTH), rng.randrange(SCREEN_HEIGHT)
             pygame.draw.aaline(layer, (170, 220, 235, 60), (x, y), (x - 6, y + 18))

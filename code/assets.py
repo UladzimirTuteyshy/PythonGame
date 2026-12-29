@@ -50,6 +50,10 @@ else:
 pygame.display.set_icon(walk_left[0])
 
 menu_background = art.menu()
+if Path("hero/menu.png").exists():
+    menu_hero = load("hero/menu.png", (170, 170))
+else:
+    menu_hero = pygame.transform.smoothscale(walk_right[0], (170, 170))
 plain_background = art.background(0)
 backgrounds = [art.background(n) for n in range(MAX_LEVELS)]
 

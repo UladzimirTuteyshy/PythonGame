@@ -21,6 +21,15 @@ def draw_panel():
     screen.blit(panel, (115, 35))
 
 
+def draw_card(x, y, level):
+    """Карточка закрытого уровня."""
+    card = pygame.Rect(x, y, 120, 100)
+    pygame.draw.rect(screen, (44, 52, 104), card, border_radius=16)
+    screen.blit(assets.lock_img, assets.lock_img.get_rect(center=(card.centerx, y + 38)))
+    text = assets.font_small.render(f"LEVEL {level}", True, WHITE)
+    screen.blit(text, text.get_rect(center=(card.centerx, y + 80)))
+
+
 class Button:
     def __init__(self, x, y, width, message):
         self.rect = pygame.Rect(x, y, width, 70)

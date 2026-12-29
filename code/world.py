@@ -1,3 +1,4 @@
+"""Сборка уровня из текстового файла."""
 from pathlib import Path
 
 import pygame
@@ -5,16 +6,12 @@ import pygame
 import assets
 from assets import screen
 from constants import TILE_SIZE
-from entities import StaticSprite, Platform, Enemy
+from entities import Crawler, Flyer, Platform, StaticSprite, glide, hover, orbit
 
-# символ в файле уровня: (картинка, скорость, по x, по y)
-ENEMIES = {
-    "G": ("goblin_img", 2, 1, 0),
-    "E": ("electro_img", 2, 1, 0),
-    "O": ("drone_img", 3, 0, 1),
-    "L": ("lizard_img", 0, 0, 0),
-    "S": ("sandman_img", 0, 0, 0),
-}
+# символ в файле уровня: (картинка, траектория полёта)
+FLYERS = {"G": ("goblin_img", glide), "E": ("electro_img", hover), "S": ("sandman_img", orbit)}
+CRAWLERS = {"O": "drone_img", "L": "lizard_img"}
+PLATFORMS = {"_": (1, 0), "|": (0, 1)}
 
 
 class World:
@@ -26,29 +23,32 @@ class World:
         self.exits = pygame.sprite.Group()
         self.coins = pygame.sprite.Group()
         self.platforms = pygame.sprite.Group()
+        self.crawl_speed = 1 if level < 4 else 2
 
         lines = Path(f"Levels/level{level}.txt").read_text().splitlines()
         for row, line in enumerate(lines):
             for col, tile in enumerate(line.strip()):
-                x, y = col * TILE_SIZE, row * TILE_SIZE
-                if tile == "#":
-                    self.walls.append(assets.wall_img.get_rect(topleft=(x, y)))
-                elif tile == "P":
-                    self.start = (x, y)
-                elif tile in ENEMIES:
-                    name, speed, move_x, move_y = ENEMIES[tile]
-                    self.enemies.add(Enemy(getattr(assets, name), x, y, speed, move_x, move_y))
-                elif tile == "&":
-                    self.thorns.add(StaticSprite(assets.thorns_img, shrink=0, topleft=(x, y)))
-                elif tile == "N":
-                    self.exits.add(StaticSprite(assets.portal_img, topleft=(x, y)))
-                elif tile == "$":
-                    center = (x + TILE_SIZE // 2, y + TILE_SIZE // 2)
-                    self.coins.add(StaticSprite(assets.coin_img, center=center))
-                elif tile == "_":
-                    self.platforms.add(Platform(x, y, 1, 0))
-                elif tile == "|":
-                    self.platforms.add(Platform(x, y, 0, 1))
+                self._add(tile, col * TILE_SIZE, row * TILE_SIZE)
+
+    def _add(self, tile, x, y):
+        if tile == "#":
+            self.walls.append(assets.wall_img.get_rect(topleft=(x, y)))
+        elif tile == "P":
+            self.start = (x, y)
+        elif tile in FLYERS:
+            name, path = FLYERS[tile]
+            self.enemies.add(Flyer(getattr(assets, name), x, y, path))
+        elif tile in CRAWLERS:
+            self.enemies.add(Crawler(getattr(assets, CRAWLERS[tile]), x, y, self.crawl_speed))
+        elif tile in PLATFORMS:
+            self.platforms.add(Platform(x, y, *PLATFORMS[tile]))
+        elif tile == "&":
+            self.thorns.add(StaticSprite(assets.thorns_img, shrink=0, topleft=(x, y)))
+        elif tile == "N":
+            self.exits.add(StaticSprite(assets.portal_img, topleft=(x, y)))
+        elif tile == "$":
+            center = (x + TILE_SIZE // 2, y + TILE_SIZE // 2)
+            self.coins.add(StaticSprite(assets.coin_img, center=center))
 
     def update(self):
         self.enemies.update(self.walls)
@@ -57,5 +57,5 @@ class World:
     def draw(self):
         for rect in self.walls:
             screen.blit(assets.wall_img, rect)
-        for group in (self.enemies, self.thorns, self.exits, self.coins, self.platforms):
+        for group in (self.thorns, self.exits, self.coins, self.platforms, self.enemies):
             group.draw(screen)

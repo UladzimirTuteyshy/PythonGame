@@ -1,30 +1,18 @@
-TITLE = 'SpideyBall'
+TITLE = "SpideyBall"
 SCREEN_WIDTH = 1050
 SCREEN_HEIGHT = 630
-
 FPS = 60
-
 TILE_SIZE = 35
 
-BLUE = (0, 0, 255)
-RED = (255, 0, 0)
-GREEN = (0, 255, 0)
-BLACK = (0, 0, 0)
+RED = (235, 45, 60)
+GREEN = (60, 230, 110)
+GOLD = (255, 205, 40)
+LINK = (120, 180, 255)
 WHITE = (255, 255, 255)
 
-
-MAX_LEVELS = 5
-
-
-
-
-
-
-
-
-
 START_HEALTH = 5
-SITE = "www.bounce-full-version.example"
-
 FREE_LEVELS = 4
-UNLOCK_PRICE = 18
+MAX_LEVELS = 5
+UNLOCK_PRICE = 18      # цена 5-го уровня
+FULL_PRICE = 30        # "цена" 6-го уровня (шутка)
+SITE = "www.spideyball-full-version.example"

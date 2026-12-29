@@ -1,9 +1,12 @@
+"""Убирает розовый фон у картинок из raw_art/ и готовит спрайты."""
 from pathlib import Path
+
 import pygame
 
 SIZE = 35
+MENU_SIZE = 170
 OUT = Path("ready_art")
-OUT.mkdir(exist_ok=True)
+HERO = Path("hero")
 
 
 def clean(path):
@@ -22,16 +25,28 @@ def clean(path):
     return square
 
 
-def save(image, name):
-    pygame.image.save(pygame.transform.smoothscale(image, (SIZE, SIZE)), str(OUT / name))
+def save(image, folder, name, size=SIZE):
+    pygame.image.save(pygame.transform.smoothscale(image, (size, size)), str(folder / name))
 
 
-for path in Path("raw_art").glob("*.png"):
-    sprite = clean(path)
-    if path.stem != "hero":
-        save(sprite, path.name)
-        continue
+def save_hero(sprite):
+    save(sprite, HERO, "menu.png", MENU_SIZE)
     for i in range(11):
         turned = pygame.transform.rotate(sprite, i * 360 / 11)
         frame = sprite.get_rect(center=turned.get_rect().center)
-        save(turned.subsurface(frame), f"ball{i + 1}.png")
+        save(turned.subsurface(frame), HERO, f"ball{i + 1}.png")
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    HERO.mkdir(exist_ok=True)
+    for path in Path("raw_art").glob("*.png"):
+        sprite = clean(path)
+        if path.stem == "hero":
+            save_hero(sprite)
+        else:
+            save(sprite, OUT, path.name)
+
+
+if __name__ == "__main__":
+    main()
