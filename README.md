@@ -95,7 +95,7 @@ A level is a 30×18 text grid: `#` wall, `P` start, `N` portal, `C` checkpoint, 
 
 ## Credits
 
-- Original idea: Nokia's Bounce
+- Original idea: Nokia's Bounce Classic
 - Learning materials for the first version: Coding With Russ, Clear Code and Tech With Tim on YouTube, coderslegacy.com
 
 This is a non-commercial fan and study project. Spider-Man and related characters belong to Marvel; this project is not affiliated with or endorsed by Marvel or Nokia.
