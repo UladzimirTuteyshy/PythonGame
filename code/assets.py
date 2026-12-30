@@ -6,6 +6,7 @@ import pygame
 import art
 from constants import *
 
+pygame.mixer.pre_init(44100, -16, 2, 512)  # маленький буфер: звуки без задержки
 pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption(TITLE)
@@ -66,4 +67,7 @@ font_small = pygame.font.SysFont("Segoe UI", 20)
 
 jump_sound = load_sound("music/jump.mp3", 0.25)
 coin_sound = load_sound("music/coin.wav", 0.9)
+level_sound = load_sound("music/level.wav", 0.6)
+checkpoint_sound = load_sound("music/checkpoint.wav", 0.6)
+buy_sound = load_sound("music/buy.wav", 0.6)
 death_sound = load_sound("music/death_sound.mp3", 0.35)

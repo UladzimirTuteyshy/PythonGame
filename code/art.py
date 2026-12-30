@@ -216,4 +216,6 @@ def menu():
     small = pygame.font.SysFont("Segoe UI", 26)
     picture = small.render("Inspired by Nokia's Bounce Classic", True, (200, 208, 255))
     s.blit(picture, picture.get_rect(center=(SCREEN_WIDTH // 2, 240)))
+    picture = small.render(f"Created by {AUTHOR}", True, (255, 205, 40))
+    s.blit(picture, picture.get_rect(bottomleft=(60, SCREEN_HEIGHT - 45)))
     return s

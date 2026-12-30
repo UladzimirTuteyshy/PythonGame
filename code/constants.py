@@ -1,4 +1,5 @@
 TITLE = "SpideyBall"
+AUTHOR = "Uladzimir Savitski"
 SCREEN_WIDTH = 1050
 SCREEN_HEIGHT = 630
 FPS = 60
@@ -14,6 +15,5 @@ START_HEALTH = 5
 FREE_LEVELS = 4
 MAX_LEVELS = 5
 UNLOCK_PRICE = 18      # цена 5-го уровня
-SAFE_FRAMES = 90       # неуязвимость после возрождения
 MUSIC_VOLUME = 0.35
 SITE = "www.spideyball-full-version.example"

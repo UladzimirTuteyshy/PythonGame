@@ -10,7 +10,7 @@ from player import Ball
 from storage import load_record, save_record
 from world import World
 
-GAME_MUSIC = "music/new_year_music.mp3"
+THEME = "music/theme.wav"
 LOSE_MUSIC = "music/ha-ha_music.mp3"
 MUSIC_END = pygame.USEREVENT
 
@@ -25,6 +25,7 @@ class Game:
         self.track = 0
         pygame.mixer.music.set_endevent(MUSIC_END)
         self.new_game()
+        self.play_track()
 
     def new_game(self):
         # LEVEL=3 в переменных окружения позволяет начать с 3-го уровня (для проверки)
@@ -39,18 +40,15 @@ class Game:
         self.world = World(self.level)
         self.spawn = self.world.start  # последняя контрольная точка
         self.player = Ball(*self.spawn)
-        self.safe_frames = 0
 
     def start(self):
         self.new_game()
-        self.track = 0
-        self.play_track()
+        self.ensure_theme()
         return "play"
 
     def step(self):
         """Один кадр игры. Возвращает следующее состояние."""
         self.frames += 1
-        self.safe_frames = max(0, self.safe_frames - 1)
         self.world.update()
         result = self.player.update(self.world)
         if pygame.sprite.spritecollide(self.player, self.world.coins, True):
@@ -58,9 +56,11 @@ class Game:
             self.coins += 1
             self.record = max(self.record, self.coins)
         for flag in pygame.sprite.spritecollide(self.player, self.world.checkpoints, False):
-            self.spawn = flag.rect.topleft
-            flag.image = assets.flag_on_img
-        if result == "dead" and not self.safe_frames:
+            if flag.image is not assets.flag_on_img:
+                assets.checkpoint_sound.play()
+                self.spawn = flag.rect.topleft
+                flag.image = assets.flag_on_img
+        if result == "dead":
             return self._lose_life()
         if result == "finished":
             return self._finish_level()
@@ -70,22 +70,29 @@ class Game:
         assets.death_sound.play()
         self.health -= 1
         self.deaths += 1
-        if self.health > 0:  # уровень не перезагружаем: собранные монеты остаются
-            self.player = Ball(*self.spawn)
-            self.safe_frames = SAFE_FRAMES
+        if self.health > 0:
+            self._respawn()
             return "play"
         self.save()
         self.playlist_on = False
         self.play_music(LOSE_MUSIC)
         return "game_over"
 
+    def _respawn(self):
+        """Злодеи и платформы встают на места, монеты и флажок сохраняются."""
+        old = self.world
+        self.world = World(self.level)
+        self.world.coins = old.coins
+        self.world.checkpoints = old.checkpoints
+        self.player = Ball(*self.spawn)
+
     def _finish_level(self):
+        assets.level_sound.play()
         if self.level == FREE_LEVELS:
             self.save()
             return "unlock"
         if self.level == MAX_LEVELS:
             self.save()
-            self.stop_music()
             return "demo_end"
         self._next_level()
         return "play"
@@ -96,6 +103,7 @@ class Game:
         self.load_level()
 
     def unlock_level(self):
+        assets.buy_sound.play()
         self.coins -= UNLOCK_PRICE
         self._next_level()
         return "play"
@@ -106,10 +114,10 @@ class Game:
         pygame.mixer.music.play(loops, start=start)
 
     def play_track(self):
-        """Свои треки из music/custom играют по очереди, иначе стандартный."""
+        """Свои треки из music/custom играют по очереди, иначе тема из репозитория."""
         self.playlist_on = True
         if not self.playlist:
-            self.play_music(GAME_MUSIC, start=1.1)
+            self.play_music(THEME)
             return
         path = self.playlist[self.track % len(self.playlist)]
         self.play_music(str(path), loops=0)
@@ -119,9 +127,12 @@ class Game:
             self.track += 1
             self.play_track()
 
-    def stop_music(self):
-        self.playlist_on = False
-        pygame.mixer.music.stop()
+    def ensure_theme(self):
+        """Тема звучит и в меню, и в игре без перезапуска."""
+        if self.playlist_on:
+            pygame.mixer.music.unpause()
+        else:
+            self.play_track()
 
     def _apply_volume(self):
         pygame.mixer.music.set_volume(0 if self.muted else self.volume)
