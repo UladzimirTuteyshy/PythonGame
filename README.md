@@ -17,11 +17,34 @@ I made the first version as a university coursework, following YouTube tutorials
 
 ## Screenshots
 
+### Menu and interface
+
+| Main menu | How to play |
+|---|---|
+| ![Main menu](docs/screenshots/menu.png) | ![How to play](docs/screenshots/info.png) |
+| **Pause** | **Game over** |
+| ![Pause](docs/screenshots/pause.png) | ![Game over](docs/screenshots/game-over.png) |
+
+### Levels
+
 | Level 1 | Level 2 |
 |---|---|
 | ![Level 1](docs/screenshots/level1.png) | ![Level 2](docs/screenshots/level2.png) |
-| **Level 4** | **Unlock screen** |
-| ![Level 4](docs/screenshots/level4.png) | ![Unlock](docs/screenshots/unlock.png) |
+| **Level 3** | **Level 4** |
+| ![Level 3](docs/screenshots/level3.png) | ![Level 4](docs/screenshots/level4.png) |
+| **Level 5** | **Unlocking level 5** |
+| ![Level 5](docs/screenshots/level5.png) | ![Unlocking level 5](docs/screenshots/unlock.png) |
+
+<details>
+<summary>The ending (spoiler)</summary>
+
+| Demo complete | Not enough coins |
+|---|---|
+| ![Demo complete](docs/screenshots/demo.png) | ![Not enough coins](docs/screenshots/demo-not-enough.png) |
+| **Full version?** | **Just kidding** |
+| ![Full version?](docs/screenshots/demo-buy.png) | ![Just kidding](docs/screenshots/demo-joke.png) |
+
+</details>
 
 ## How to run
 
