@@ -2,7 +2,7 @@
 
 A 2D platformer written in Python with pygame. You roll and jump through a night city, collect coins, dodge spikes and escape the villains. Inspired by Nokia's **Bounce** (Bounce Classic).
 
-I made the first version as a university coursework, following YouTube tutorials. Later I came back to it: fixed bugs, split the code into modules, redrew the graphics and designed new levels.
+This is the first game I ever wrote and my first try at game development. I made it in 2021 as a university project, following YouTube tutorials and inspired by the film Spider-Man: No Way Home, which is why the characters resemble the ones from the movie. Recently I gave it a refresh: refactored the code, fixed bugs, redrew the graphics and designed new levels.
 
 ![Main menu](docs/screenshots/menu.png)
 
